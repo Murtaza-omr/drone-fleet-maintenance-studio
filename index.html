@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>استوديو صيانة أسطول المسيّرات والصلاحية | Drone Fleet Maintenance &amp; Airworthiness Studio — المبرمج مرتضى</title>
+<meta name="description" content="Track real drone fleet maintenance: motor, propeller and battery life, inspection due dates, readiness, service forecast and cost. By Programmer Mortada.">
+<style>
+:root{--bg:#060b18;--panel:rgba(255,255,255,.055);--panel2:rgba(255,255,255,.09);--line:rgba(255,255,255,.14);--txt:#f2f6ff;--mut:#a7b4cc;--acc:#2ee6a8;--acc2:#38b6ff;--acc3:#ffb454;--bad:#ff5d73;--good:#3ddc97;--rad:18px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:radial-gradient(900px 500px at 85% -10%,rgba(56,182,255,.32),transparent 60%),radial-gradient(800px 480px at 0% 0%,rgba(46,230,168,.2),transparent 55%),var(--bg);color:var(--txt);line-height:1.55}
+a{color:var(--acc)}button,input,select{font:inherit}
+.wrap{max-width:1180px;margin:auto;padding:18px 14px 90px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 0}
+.brand{display:flex;gap:12px;align-items:center}
+.logo{width:58px;height:58px;border-radius:16px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;box-shadow:0 10px 30px rgba(46,230,168,.35);animation:float 4s ease-in-out infinite}
+.logo svg{width:42px;height:42px}
+.rotor{transform-box:fill-box;transform-origin:center;animation:spin .55s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+h1{margin:0;font-size:clamp(1.2rem,3.4vw,1.85rem)}
+.sub{color:var(--mut);margin:2px 0 0;font-size:.95rem}
+.btn{background:linear-gradient(135deg,var(--acc),#2bb3ff);color:#04121a;border:0;border-radius:12px;padding:10px 16px;font-weight:700;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(46,230,168,.35)}
+.btn.ghost{background:var(--panel2);color:var(--txt);border:1px solid var(--line)}
+.btn.small{padding:6px 10px;font-size:.86rem;border-radius:9px}
+.btn.danger{background:rgba(255,93,115,.18);color:#ffd7dd;border:1px solid rgba(255,93,115,.5)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--rad);padding:16px;margin:14px 0;backdrop-filter:blur(10px);animation:rise .5s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.card h2{margin:0 0 10px;font-size:1.12rem;display:flex;gap:9px;align-items:center}
+.ic{width:26px;height:26px;flex:0 0 26px;color:var(--acc);transition:transform .25s}
+.card:hover .ic{transform:scale(1.18) rotate(-4deg)}
+.ic .pulse{animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.35}50%{opacity:1}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px}
+.kpi{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center;transition:transform .15s}
+.kpi:hover{transform:translateY(-3px)}
+.kpi b{display:block;font-size:1.45rem;line-height:1.15}
+.kpi span{color:var(--mut);font-size:.82rem}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:860px){.grid2{grid-template-columns:1fr}}
+.formGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 12px}
+input,select{background:rgba(0,0,0,.32);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:100%}
+label{font-size:.86rem;color:var(--mut);display:block;margin:6px 0 4px}
+.row{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:.9rem;min-width:860px}
+th,td{border-bottom:1px solid var(--line);padding:8px 7px;text-align:start;vertical-align:top}
+th{color:var(--mut);font-weight:600}
+.scroll{overflow:auto;max-height:520px}
+.badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.78rem;font-weight:700;white-space:nowrap}
+.b-good{background:rgba(61,220,151,.18);color:#9ff2cd}.b-bad{background:rgba(255,93,115,.18);color:#ffc2cb}.b-warn{background:rgba(255,180,84,.18);color:#ffd9a3}
+.barRow{display:grid;grid-template-columns:150px 1fr 52px;gap:9px;align-items:center;margin:7px 0;font-size:.88rem}
+.track{height:14px;background:rgba(0,0,0,.35);border-radius:99px;overflow:hidden}
+.fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--acc),var(--acc3),var(--bad));background-size:300px 100%;transition:width .6s ease}
+.donutWrap{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.donut{width:132px;height:132px;border-radius:50%;display:grid;place-items:center;transition:background .6s}
+.donut>div{width:88px;height:88px;border-radius:50%;background:#0b1428;display:grid;place-items:center;text-align:center;font-weight:800;padding:6px}
+.legend{font-size:.9rem;color:var(--mut)}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-inline-end:6px}
+.chkItem{display:flex;gap:10px;align-items:flex-start;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:7px 0;cursor:pointer;transition:transform .15s}
+.chkItem:hover{transform:translateY(-2px)}
+.chkItem input{width:auto;margin-top:4px;transform:scale(1.25)}
+.crit{color:#ffc2cb;font-size:.78rem;font-weight:800}
+#log{list-style:none;margin:0;padding:0;font-size:.88rem;color:var(--mut);max-height:170px;overflow:auto}
+#log li{padding:5px 0;border-bottom:1px dashed var(--line)}
+.mut{color:var(--mut)}.err{color:#ffc2cb}
+footer{margin-top:26px;background:var(--panel);border:1px solid var(--line);border-radius:var(--rad);padding:16px;text-align:center}
+footer .phones{direction:ltr;display:inline-block}
+#sabBtn{position:fixed;bottom:20px;inset-inline-end:20px;width:64px;height:64px;border-radius:50%;border:0;cursor:pointer;z-index:60;background:radial-gradient(circle at 32% 28%,#ff8a8a,#e51f2e 55%,#8f0f1c);box-shadow:0 12px 32px rgba(229,31,46,.5);animation:float 3.6s ease-in-out infinite}
+#sabBtn .eye{position:absolute;top:22px;width:15px;height:19px;background:#fff;border-radius:50%}
+#sabBtn .eye.l{left:15px}#sabBtn .eye.r{right:15px}
+#sabBtn .pupil{position:absolute;top:6px;left:4px;width:7px;height:7px;background:#141414;border-radius:50%;transition:transform .08s}
+#sabPanel{position:fixed;bottom:96px;inset-inline-end:16px;width:min(380px,calc(100vw - 32px));max-height:70vh;display:flex;flex-direction:column;background:#101830;border:1px solid var(--line);border-radius:18px;z-index:61;box-shadow:0 24px 60px rgba(0,0,0,.55);overflow:hidden;animation:pop .22s ease}
+@keyframes pop{from{opacity:0;transform:scale(.92) translateY(8px)}to{opacity:1;transform:none}}
+#sabPanel[hidden]{display:none}
+.sabHead{padding:12px 14px;background:linear-gradient(135deg,rgba(229,31,46,.35),rgba(56,182,255,.3));font-weight:800;display:flex;justify-content:space-between;align-items:center}
+#sabMsgs{padding:12px;overflow:auto;display:flex;flex-direction:column;gap:8px;font-size:.92rem}
+.msg{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:9px 11px;max-width:92%}
+.msg.me{align-self:flex-end;background:rgba(46,230,168,.18)}
+.msg.typing{opacity:.75;font-style:italic}
+#sabChips{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 10px}
+.chip{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:99px;padding:5px 11px;cursor:pointer;font-size:.82rem}
+.sabFoot{display:flex;gap:8px;padding:11px;border-top:1px solid var(--line)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media(max-width:480px){.barRow{grid-template-columns:96px 1fr 44px}}
+.visuallyHidden{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+label.btn:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand">
+    <div class="logo" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="#04121a" stroke-width="2.6" stroke-linecap="round"><g class="rotor"><ellipse cx="10" cy="10" rx="8" ry="2.6"/></g><g class="rotor"><ellipse cx="38" cy="10" rx="8" ry="2.6"/></g><g class="rotor"><ellipse cx="10" cy="38" rx="8" ry="2.6"/></g><g class="rotor"><ellipse cx="38" cy="38" rx="8" ry="2.6"/></g><path d="M14 14l7 7M34 14l-7 7M14 34l7-7M34 34l-7-7"/><rect x="19" y="19" width="10" height="10" rx="3" fill="#04121a"/></svg></div>
+    <div><h1 data-i18n="title"></h1><p class="sub" data-i18n="subtitle"></p></div>
+  </div>
+  <button class="btn ghost" id="langBtn">English</button>
+</header>
+
+<section class="card" aria-label="dashboard">
+  <h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V9M10 19V5M16 19v-8M22 19H2"/><circle class="pulse" cx="16" cy="8" r="2"/></svg><span data-i18n="dash"></span></h2>
+  <div class="kpis" id="kpis"></div>
+  <div class="grid2" style="margin-top:14px">
+    <div><h3 data-i18n="wearChart" style="margin:4px 0 8px"></h3><div id="wearChart"></div></div>
+    <div><h3 data-i18n="readyChart" style="margin:4px 0 8px"></h3><div class="donutWrap"><div class="donut" id="donut"><div id="donutCenter"></div></div><div class="legend" id="legend"></div></div></div>
+  </div>
+  <p class="mut" id="dashNote" aria-live="polite"></p>
+</section>
+
+<div class="grid2">
+<section class="card" id="addCard">
+  <h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg><span data-i18n="addTitle"></span></h2>
+  <div class="formGrid">
+    <div><label for="fName" data-i18n="fName"></label><input id="fName" placeholder="Falcon-1"></div>
+    <div><label for="fModel" data-i18n="fModel"></label><input id="fModel" placeholder="DJI Mavic 3"></div>
+    <div><label for="fHours" data-i18n="fHours"></label><input id="fHours" type="number" min="0" step="0.1" value="0"></div>
+    <div><label for="fFlights" data-i18n="fFlights"></label><input id="fFlights" type="number" min="0" step="1" value="0"></div>
+    <div><label for="fMotor" data-i18n="fMotor"></label><input id="fMotor" type="number" min="0" step="0.1" value="0"></div>
+    <div><label for="fProp" data-i18n="fProp"></label><input id="fProp" type="number" min="0" step="0.1" value="0"></div>
+    <div><label for="fBatt" data-i18n="fBatt"></label><input id="fBatt" type="number" min="0" step="1" value="0"></div>
+    <div><label for="fInsp" data-i18n="fInsp"></label><input id="fInsp" type="date"></div>
+    <div><label for="fHrsWeek" data-i18n="fHrsWeek"></label><input id="fHrsWeek" type="number" min="0" step="0.1" value="5"></div>
+    <div><label for="fCycWeek" data-i18n="fCycWeek"></label><input id="fCycWeek" type="number" min="0" step="0.1" value="8"></div>
+  </div>
+  <div class="row">
+    <button class="btn" id="saveBtn" data-i18n="save"></button>
+    <button class="btn ghost" id="sampleBtn" data-i18n="sample"></button>
+    <button class="btn ghost" id="clearBtn" data-i18n="clearForm"></button>
+  </div>
+  <p class="err" id="formErr" role="alert"></p>
+  <p class="mut" data-i18n="formHint"></p>
+</section>
+
+<section class="card">
+  <h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path class="pulse" d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.2 2.2M16.9 16.9l2.2 2.2M19.1 4.9l-2.2 2.2M7.1 16.9l-2.2 2.2"/></svg><span data-i18n="limitsTitle"></span></h2>
+  <div class="formGrid">
+    <div><label for="sMotor" data-i18n="sMotor"></label><input id="sMotor" type="number" min="1" step="1"></div>
+    <div><label for="sProp" data-i18n="sProp"></label><input id="sProp" type="number" min="1" step="1"></div>
+    <div><label for="sBatt" data-i18n="sBatt"></label><input id="sBatt" type="number" min="1" step="1"></div>
+    <div><label for="sInsp" data-i18n="sInsp"></label><input id="sInsp" type="number" min="1" step="1"></div>
+    <div><label for="sWarn" data-i18n="sWarn"></label><input id="sWarn" type="number" min="1" max="99" step="1"></div>
+    <div><label for="sCostMotor" data-i18n="sCostMotor"></label><input id="sCostMotor" type="number" min="0" step="1"></div>
+    <div><label for="sCostProp" data-i18n="sCostProp"></label><input id="sCostProp" type="number" min="0" step="1"></div>
+    <div><label for="sCostBatt" data-i18n="sCostBatt"></label><input id="sCostBatt" type="number" min="0" step="1"></div>
+    <div><label for="sCostInsp" data-i18n="sCostInsp"></label><input id="sCostInsp" type="number" min="0" step="1"></div>
+  </div>
+  <p class="mut" data-i18n="limitsHint"></p>
+  <p class="mut" data-i18n="formula"></p><p class="mut" data-i18n="airworthyNote"></p>
+</section>
+</div>
+
+<section class="card">
+  <h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/><circle class="pulse" cx="19" cy="18" r="2.4"/></svg><span data-i18n="fleetTitle"></span></h2>
+  <div class="row" style="margin:0 0 10px">
+    <select id="filterSel" style="width:auto" aria-label="filter">
+      <option value="all"></option><option value="ready"></option><option value="due"></option><option value="grounded"></option>
+    </select>
+    <button class="btn ghost small" id="expJsonBtn" data-i18n="expJson"></button>
+    <button class="btn ghost small" id="expCsvBtn" data-i18n="expCsv"></button>
+    <label class="btn ghost small" style="margin:0;cursor:pointer"><span data-i18n="importJson"></span><input type="file" id="importIn" accept=".json" class="visuallyHidden"></label>
+  </div>
+  <div class="scroll"><table><thead><tr id="fleetHead"></tr></thead><tbody id="fleetBody"></tbody></table></div>
+  <p class="mut" data-i18n="serviceHint"></p>
+</section>
+
+<section class="card">
+  <h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path class="pulse" d="M9 12l2 2 4-4"/></svg><span data-i18n="checkTitle"></span></h2>
+  <label for="checkSel" data-i18n="checkFor"></label>
+  <select id="checkSel"></select>
+  <div class="row"><button class="btn ghost small" id="resetCheckBtn" data-i18n="resetCheck"></button><span class="mut" id="checkDateNote"></span></div><div id="checkList" style="margin-top:10px"></div>
+  <p id="checkScore" aria-live="polite" style="font-weight:700"></p>
+</section>
+
+<section class="card">
+  <h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path class="pulse" d="M12 7v5l3 3"/></svg><span data-i18n="logTitle"></span></h2>
+  <ul id="log"></ul>
+</section>
+
+<footer>
+  <div><strong data-i18n="credit"></strong></div>
+  <div style="margin-top:8px"><span data-i18n="contact"></span>:
+    Instagram <a href="https://instagram.com/hd34" target="_blank" rel="noopener">@hd34</a> ·
+    <span class="phones"><a href="tel:+17633422732">+17633422732</a> · <a href="tel:+447576061496">+447576061496</a></span>
+  </div>
+  <p class="mut" data-i18n="privacy" style="margin:8px 0 0"></p>
+</footer>
+</div>
+
+<button id="sabBtn" aria-label="Sabouna AI" aria-expanded="false" aria-controls="sabPanel"><span class="eye l"><span class="pupil"></span></span><span class="eye r"><span class="pupil"></span></span></button>
+<div id="sabPanel" hidden role="dialog" aria-label="Sabouna AI">
+  <div class="sabHead"><span>🔴 <span data-i18n="sabName"></span></span><button class="btn ghost small" id="sabClose" aria-label="close">✕</button></div>
+  <div id="sabMsgs" aria-live="polite"></div>
+  <div id="sabChips"></div>
+  <div class="sabFoot"><input id="sabInput" aria-label="Sabouna AI"><button class="btn small" id="sabSend" data-i18n="send"></button></div>
+</div>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+let lang="ar";try{lang=localStorage.getItem("dfm-lang")==="en"?"en":"ar"}catch(e){}
+const T={
+ar:{title:"استوديو صيانة أسطول المسيّرات والصلاحية",subtitle:"عمر المحركات والمراوح والبطاريات ومواعيد الفحص والجاهزية والتكلفة — المبرمج مرتضى",dash:"لوحة التحكم الحية",wearChart:"أعلى تآكل مكوّن لكل طائرة ٪",readyChart:"جاهزية الأسطول",addTitle:"إضافة / تعديل طائرة",fName:"الاسم / الرقم",fModel:"الموديل",fHours:"ساعات الطيران الكلية",fFlights:"عدد الرحلات",fMotor:"ساعات المحركات منذ الصيانة",fProp:"ساعات المراوح منذ الاستبدال",fBatt:"دورات شحن البطارية",fInsp:"تاريخ آخر فحص",fHrsWeek:"ساعات طيران بالأسبوع (للتوقع)",fCycWeek:"دورات بطارية بالأسبوع (للتوقع)",save:"حفظ الطائرة ✓",sample:"حمّل أسطولاً تجريبياً موسوماً",clearForm:"مسح النموذج",formHint:"بياناتك تُحفظ على جهازك فقط (localStorage). العيّنة اصطناعية موسومة لتجربة الحسابات، استبدلها بأسطولك الحقيقي.",limitsTitle:"حدود الصيانة والتكاليف (قابلة للتعديل)",sMotor:"حد المحركات (ساعة)",sProp:"حد المراوح (ساعة)",sBatt:"حد البطارية (دورة)",sInsp:"فاصل الفحص (يوم)",sWarn:"عتبة التنبيه ٪",sCostMotor:"كلفة صيانة المحركات $",sCostProp:"كلفة المراوح $",sCostBatt:"كلفة البطارية $",sCostInsp:"كلفة الفحص $",limitsHint:"الحدود الافتراضية قيم بداية شائعة — عدّلها حسب دليل مصنّع طائرتك، فهي ليست بديلاً عن تعليماته.",formula:"درجة الصحة = 100 − 1.1×max(0، أعلى تآكل٪ − 40) − 0.15×متوسط التآكل٪ (بين 0 و100). موقوفة = أي مكوّن ≥100٪. مستحقة قريباً = أي مكوّن ≥ عتبة التنبيه.",fleetTitle:"الأسطول — مرتب بالأولوية (الأعلى تآكلاً أولاً)",expJson:"تصدير JSON",expCsv:"تصدير CSV",importJson:"استيراد JSON",serviceHint:"أزرار الصيانة تصفّر عدّاد المكوّن فعلاً بعد تنفيذ الصيانة الحقيقية وتسجّل الحدث. التوقع = المتبقي ÷ معدل الاستخدام الأسبوعي.",checkTitle:"قائمة فحص قبل الطيران",checkFor:"الطائرة",logTitle:"سجل الأحداث",credit:"المبرمج مرتضى / Programmer Mortada",contact:"للتواصل",privacy:"كل بيانات الأسطول محلية على جهازك؛ أسئلة صابونة العامة فقط تذهب لخادم صابونة.",sabName:"صابونة AI",send:"أرسل",askPh:"اسأل صابونة عن أسطولك أو المشروع…",
+kFleet:"طائرة",kReady:"جاهزة",kDue:"مستحقة قريباً",kGrounded:"موقوفة",kHealth:"متوسط الصحة",kHours:"ساعات طيران",kFlights:"رحلة",kCost:"كلفة صيانة مستحقة $",
+dashEmpty:"لا طائرات بعد — أضف طائرتك أو حمّل العيّنة الموسومة. كل المؤشرات تُحسب من بياناتك الفعلية.",dashNote:"الموقوفة: {g} · المستحقة قريباً: {d} · أقرب صيانة متوقعة: {n}",
+ready:"جاهزة ✓",due:"مستحقة قريباً ⚠️",grounded:"موقوفة ⛔",all:"الكل",filterReady:"جاهزة فقط",filterDue:"مستحقة قريباً فقط",filterGrounded:"موقوفة فقط",
+colName:"الطائرة",colStatus:"الحالة",colHealth:"الصحة",colMotor:"محركات",colProp:"مراوح",colBatt:"بطارية",colInsp:"فحص",colNext:"الصيانة التالية",colCost:"كلفة مستحقة",colActions:"إجراءات",
+edit:"تعديل",del:"حذف",svcProp:"مراوح جديدة",svcMotor:"صيانة محركات",svcBatt:"بطارية جديدة",svcInsp:"فحص تم",weeks:"أسبوع",daysAgo:"قبل {n} يوم",today:"اليوم",overdue:"متجاوزة",noFleet:"لا طائرات مطابقة — أضف طائرة من النموذج أعلاه.",
+errName:"أدخل اسم الطائرة.",errNum:"القيم الرقمية يجب أن تكون صفراً أو أكثر.",errDate:"تاريخ آخر فحص مطلوب ولا يكون بالمستقبل.",errImport:"ملف JSON غير صالح أو بلا أسطول.",saved:"حُفظت الطائرة {n}",deleted:"حُذفت الطائرة {n}",serviced:"صيانة مسجلة: {n} — {a}",sampleLoaded:"حُمّل الأسطول التجريبي الموسوم (4 طائرات اصطناعية)",imported:"استُورد {n} طائرة",editing:"تعديل: {n}",
+crit:"حرج",resetCheck:"فحص جديد (تصفير)",checkDate:"تاريخ الفحص: {d}",checkStale:"⚠️ فحص سابق من يوم آخر صُفّر تلقائياً — افحص من جديد قبل الطيران.",checkGrounded:"⛔ هذه الطائرة موقوفة صيانةً — لا تُقلع حتى لو اكتمل الفحص.",confirmReplace:"سيُستبدل أسطولك الحالي. متأكد؟",confirmDelete:"حذف {n} نهائياً؟",airworthyNote:"النتيجة أداة مساعدة صيانة وليست قرار صلاحية تنظيمياً رسمياً.",checkScore:"نتيجة الفحص: {done}/{total} ({pct}٪)",checkCrit:"⚠️ بنود حرجة غير مفحوصة: {n} — لا تُقلع قبل فحصها.",checkOk:"✓ كل البنود الحرجة مفحوصة.",noCheck:"أضف طائرة أولاً لاستخدام قائمة الفحص.",
+checks:["المراوح سليمة بلا شقوق أو انحناء ومثبتة بإحكام","البطارية بلا انتفاخ وشحنها كافٍ وخلاياها متوازنة","المحركات تدور بحرية بلا صوت أو اهتزاز غريب","الأذرع والهيكل بلا شقوق وبراغي مشدودة","الكاميرا/الحساس نظيف ومثبت","GPS يقفل على إشارة كافية ونقطة الإقلاع مسجلة","البوصلة معايرة ولا تحذيرات IMU","بطاقة الذاكرة فيها مساحة والتسجيل يعمل","الطقس ضمن حدود الطائرة (رياح/مطر)","منطقة الطيران مسموحة وبعيدة عن الناس والمطارات"]},
+en:{title:"Drone Fleet Maintenance & Airworthiness Studio",subtitle:"Motor, propeller and battery life, inspection due dates, readiness and cost — Programmer Mortada",dash:"Live dashboard",wearChart:"Highest component wear per aircraft %",readyChart:"Fleet readiness",addTitle:"Add / edit aircraft",fName:"Name / tail number",fModel:"Model",fHours:"Total flight hours",fFlights:"Total flights",fMotor:"Motor hours since service",fProp:"Propeller hours since replacement",fBatt:"Battery charge cycles",fInsp:"Last inspection date",fHrsWeek:"Flight hours per week (forecast)",fCycWeek:"Battery cycles per week (forecast)",save:"Save aircraft ✓",sample:"Load labeled sample fleet",clearForm:"Clear form",formHint:"Your data stays on your device (localStorage). The sample is labeled synthetic data to try the calculations — replace it with your real fleet.",limitsTitle:"Maintenance limits & costs (editable)",sMotor:"Motor limit (hours)",sProp:"Propeller limit (hours)",sBatt:"Battery limit (cycles)",sInsp:"Inspection interval (days)",sWarn:"Warning threshold %",sCostMotor:"Motor service cost $",sCostProp:"Propeller cost $",sCostBatt:"Battery cost $",sCostInsp:"Inspection cost $",limitsHint:"Defaults are common starting values — set them from your aircraft manufacturer's manual; they never replace it.",formula:"Health = 100 − 1.1×max(0, highest wear% − 40) − 0.15×average wear% (0–100). Grounded = any component ≥100%. Due soon = any component ≥ warning threshold.",fleetTitle:"Fleet — sorted by urgency (highest wear first)",expJson:"Export JSON",expCsv:"Export CSV",importJson:"Import JSON",serviceHint:"Service buttons really reset that component counter after you perform the real maintenance, and log the event. Forecast = remaining ÷ weekly usage rate.",checkTitle:"Pre-flight inspection checklist",checkFor:"Aircraft",logTitle:"Event log",credit:"Programmer Mortada / المبرمج مرتضى",contact:"Contact",privacy:"All fleet data is local on your device; only general Sabouna questions go to the Sabouna server.",sabName:"Sabouna AI",send:"Send",askPh:"Ask Sabouna about your fleet or the project…",
+kFleet:"Aircraft",kReady:"Ready",kDue:"Due soon",kGrounded:"Grounded",kHealth:"Avg health",kHours:"Flight hours",kFlights:"Flights",kCost:"Due service cost $",
+dashEmpty:"No aircraft yet — add yours or load the labeled sample. Every indicator is computed from your real data.",dashNote:"Grounded: {g} · Due soon: {d} · Next forecast service: {n}",
+ready:"Ready ✓",due:"Due soon ⚠️",grounded:"Grounded ⛔",all:"All",filterReady:"Ready only",filterDue:"Due soon only",filterGrounded:"Grounded only",
+colName:"Aircraft",colStatus:"Status",colHealth:"Health",colMotor:"Motors",colProp:"Props",colBatt:"Battery",colInsp:"Inspection",colNext:"Next service",colCost:"Due cost",colActions:"Actions",
+edit:"Edit",del:"Delete",svcProp:"New props",svcMotor:"Motor service",svcBatt:"New battery",svcInsp:"Inspected",weeks:"weeks",daysAgo:"{n} days ago",today:"today",overdue:"overdue",noFleet:"No matching aircraft — add one from the form above.",
+errName:"Enter the aircraft name.",errNum:"Numeric values must be zero or more.",errDate:"Last inspection date is required and cannot be in the future.",errImport:"Invalid JSON file or no fleet inside.",saved:"Saved aircraft {n}",deleted:"Deleted aircraft {n}",serviced:"Service logged: {n} — {a}",sampleLoaded:"Loaded labeled sample fleet (4 synthetic aircraft)",imported:"Imported {n} aircraft",editing:"Editing: {n}",
+crit:"CRITICAL",resetCheck:"New inspection (reset)",checkDate:"Inspection date: {d}",checkStale:"⚠️ A previous-day checklist was auto-reset — inspect again before flying.",checkGrounded:"⛔ This aircraft is maintenance-grounded — do not take off even if the checklist is complete.",confirmReplace:"Your current fleet will be replaced. Are you sure?",confirmDelete:"Delete {n} permanently?",airworthyNote:"This result is a maintenance aid, not an official regulatory airworthiness determination.",checkScore:"Checklist: {done}/{total} ({pct}%)",checkCrit:"⚠️ Critical items unchecked: {n} — do not take off before checking them.",checkOk:"✓ All critical items checked.",noCheck:"Add an aircraft first to use the checklist.",
+checks:["Propellers intact, no cracks or bends, firmly mounted","Battery not swollen, charge sufficient, cells balanced","Motors spin freely with no odd sound or vibration","Arms and frame crack-free, screws tight","Camera/sensor clean and secure","GPS locked with enough satellites, home point recorded","Compass calibrated, no IMU warnings","Memory card has space and recording works","Weather within aircraft limits (wind/rain)","Flight area permitted, away from people and airports"]}
+};
+const CRIT=[0,1,2,3,5,6,8,9];
+let fleet=[],settings={motor:300,prop:100,batt:200,insp:90,warn:80,cMotor:120,cProp:25,cBatt:180,cInsp:60},editId=null,logs=[];
+try{const s=JSON.parse(localStorage.getItem("dfm-state")||"null");if(s){fleet=sanitizeFleet(s.fleet);settings=sanitizeSettings(s.settings);logs=Array.isArray(s.logs)?s.logs.filter(x=>typeof x==="string").slice(0,60):[]}}catch(e){}
+const t=k=>T[lang][k]||k;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=(n,d=0)=>Number(n).toLocaleString(lang==="ar"?"ar-EG":"en-US",{maximumFractionDigits:d,minimumFractionDigits:d});
+function persist(){try{localStorage.setItem("dfm-state",JSON.stringify({fleet,settings,logs:logs.slice(0,60)}))}catch(e){}}
+function log(msg){logs.unshift(new Date().toLocaleString(lang==="ar"?"ar-EG":"en-US")+" — "+msg);logs=logs.slice(0,60);persist();renderLog()}
+function renderLog(){$("#log").innerHTML=logs.map(l=>"<li>"+esc(l)+"</li>").join("")||"<li>—</li>"}
+function localISO(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function validDateStr(v){if(!/^\d{4}-\d{2}-\d{2}$/.test(v||""))return false;const d=new Date(v+"T00:00:00");return !isNaN(d)&&localISO(d)===v&&v<=localISO()}
+function num(v,max){v=parseFloat(v);return isFinite(v)?Math.min(Math.max(v,0),max||1e7):0}
+function sanitizeSettings(raw){const out={...settings};if(raw&&typeof raw==="object"){["motor","prop","batt","insp"].forEach(k=>{const v=parseFloat(raw[k]);if(isFinite(v)&&v>=1)out[k]=Math.min(v,1e6)});const w=parseFloat(raw.warn);if(isFinite(w))out.warn=Math.min(99,Math.max(1,w));["cMotor","cProp","cBatt","cInsp"].forEach(k=>{const v=parseFloat(raw[k]);if(isFinite(v)&&v>=0)out[k]=Math.min(v,1e7)})}return out}
+function sanitizeFleet(arr){const seen=new Set();return (Array.isArray(arr)?arr:[]).filter(a=>a&&typeof a==="object"&&String(a.name||"").trim()).slice(0,1000).map((a,i)=>{let id=Number(a.id);if(!isFinite(id)||seen.has(id))id=Date.now()+i*7+Math.floor(Math.random()*5);seen.add(id);return{id,name:String(a.name).slice(0,80),model:String(a.model||"").slice(0,80),hours:num(a.hours),flights:Math.round(num(a.flights)),motorH:num(a.motorH),propH:num(a.propH),battCycles:Math.round(num(a.battCycles)),lastInsp:validDateStr(a.lastInsp)?a.lastInsp:localISO(),hrsWeek:num(a.hrsWeek,1000),cycWeek:num(a.cycWeek,10000),check:Array.isArray(a.check)?a.check.slice(0,10).map(v=>v===true):[],checkDate:validDateStr(a.checkDate)?a.checkDate:""}})}
+function daysSince(dateStr){const d=new Date(dateStr+"T00:00:00");if(isNaN(d))return 0;const now=new Date();now.setHours(0,0,0,0);return Math.max(0,Math.round((now-d)/86400000))}
+function compute(a){
+ const w={motor:a.motorH/settings.motor*100,prop:a.propH/settings.prop*100,batt:a.battCycles/settings.batt*100,insp:daysSince(a.lastInsp)/settings.insp*100};
+ const vals=Object.values(w),max=Math.max(...vals),avg=vals.reduce((x,y)=>x+y,0)/vals.length;
+ const status=max>=100?"grounded":(max>=settings.warn?"due":"ready");
+ const health=Math.max(0,Math.min(100,Math.round(100-Math.max(0,Math.min(max,130)-40)*1.1-0.15*avg)));
+ let cost=0;if(w.motor>=settings.warn)cost+=settings.cMotor;if(w.prop>=settings.warn)cost+=settings.cProp;if(w.batt>=settings.warn)cost+=settings.cBatt;if(w.insp>=settings.warn)cost+=settings.cInsp;
+ const cand=[];
+ if(a.hrsWeek>0||a.motorH>=settings.motor)cand.push({k:"motor",weeks:a.hrsWeek>0?(settings.motor-a.motorH)/a.hrsWeek:0});
+ if(a.hrsWeek>0||a.propH>=settings.prop)cand.push({k:"prop",weeks:a.hrsWeek>0?(settings.prop-a.propH)/a.hrsWeek:0});
+ if(a.cycWeek>0||a.battCycles>=settings.batt)cand.push({k:"batt",weeks:a.cycWeek>0?(settings.batt-a.battCycles)/a.cycWeek:0});
+ cand.push({k:"insp",weeks:(settings.insp-daysSince(a.lastInsp))/7});
+ cand.sort((x,y)=>x.weeks-y.weeks);
+ return{w,max,avg,status,health,cost,next:cand[0]};
+}
+function compLabel(k){return{motor:t("colMotor"),prop:t("colProp"),batt:t("colBatt"),insp:t("colInsp")}[k]}
+function render(){
+ document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+ $("#langBtn").textContent=lang==="ar"?"English":"العربية";
+ $$("[data-i18n]").forEach(el=>el.textContent=t(el.dataset.i18n));
+ $("#sabInput").placeholder=t("askPh");
+ const fo=$("#filterSel").options;fo[0].text=t("all");fo[1].text=t("filterReady");fo[2].text=t("filterDue");fo[3].text=t("filterGrounded");
+ const rows=fleet.map(a=>({a,c:compute(a)})).sort((x,y)=>y.c.max-x.c.max);
+ const ready=rows.filter(r=>r.c.status==="ready").length,due=rows.filter(r=>r.c.status==="due").length,gr=rows.filter(r=>r.c.status==="grounded").length;
+ const avgH=rows.length?rows.reduce((s,r)=>s+r.c.health,0)/rows.length:0;
+ const totH=fleet.reduce((s,a)=>s+a.hours,0),totF=fleet.reduce((s,a)=>s+a.flights,0),totCost=rows.reduce((s,r)=>s+r.c.cost,0);
+ const kpis=[[fmt(fleet.length),t("kFleet")],[fmt(ready),t("kReady")],[fmt(due),t("kDue")],[fmt(gr),t("kGrounded")],[fleet.length?fmt(avgH):"—",t("kHealth")],[fmt(totH,1),t("kHours")],[fmt(totF),t("kFlights")],["$"+fmt(totCost),t("kCost")]];
+ $("#kpis").innerHTML=kpis.map(k=>'<div class="kpi"><b>'+esc(k[0])+"</b><span>"+esc(k[1])+"</span></div>").join("");
+ $("#wearChart").innerHTML=rows.length?rows.slice(0,20).map(r=>'<div class="barRow"><span>'+esc(r.a.name)+'</span><div class="track"><div class="fill" data-w="'+Math.min(100,r.c.max)+'" style="width:0%"></div></div><b>'+fmt(r.c.max,1)+(lang==="ar"?"٪":"%")+'</b></div>').join(""):'<p class="mut">—</p>';
+ requestAnimationFrame(()=>$$("#wearChart .fill").forEach(f=>f.style.width=f.dataset.w+"%"));
+ const total=Math.max(1,fleet.length),rp=ready/total*360,dp=(ready+due)/total*360;
+ $("#donut").style.background=fleet.length?("conic-gradient(var(--good) 0 "+rp+"deg,var(--acc3) "+rp+"deg "+dp+"deg,var(--bad) "+dp+"deg 360deg)"):"conic-gradient(rgba(255,255,255,.15) 0 360deg)";
+ $("#donutCenter").textContent=fleet.length?(fmt(ready/total*100)+(lang==="ar"?"٪ ":"% ")+t("ready").replace(" ✓","")):"—";
+ $("#legend").innerHTML='<div><span class="dot" style="background:var(--good)"></span>'+t("ready")+": "+ready+'</div><div><span class="dot" style="background:var(--acc3)"></span>'+t("due")+": "+due+'</div><div><span class="dot" style="background:var(--bad)"></span>'+t("grounded")+": "+gr+"</div>";
+ const nextRow=rows.filter(r=>r.c.next).sort((x,y)=>x.c.next.weeks-y.c.next.weeks)[0];
+ $("#dashNote").textContent=fleet.length?t("dashNote").replace("{g}",gr).replace("{d}",due).replace("{n}",nextRow?(nextRow.a.name+" · "+compLabel(nextRow.c.next.k)+" · "+(nextRow.c.next.weeks<=0?t("overdue"):fmt(nextRow.c.next.weeks,1)+" "+t("weeks"))):"—"):t("dashEmpty");
+ const filter=$("#filterSel").value;
+ const shown=rows.filter(r=>filter==="all"||r.c.status===filter);
+ $("#fleetHead").innerHTML=[t("colName"),t("colStatus"),t("colHealth"),t("colMotor"),t("colProp"),t("colBatt"),t("colInsp"),t("colNext"),t("colCost"),t("colActions")].map(h=>"<th>"+esc(h)+"</th>").join("");
+ const badge=s=>'<span class="badge '+(s==="ready"?"b-good":s==="due"?"b-warn":"b-bad")+'">'+t(s)+"</span>";
+ const wearCell=(v,detail)=>fmt(v,1)+(lang==="ar"?"٪":"%")+'<div class="mut" style="font-size:.8rem">'+esc(detail)+"</div>";
+ $("#fleetBody").innerHTML=shown.length?shown.map(({a,c})=>{
+  const inspDays=daysSince(a.lastInsp);
+  return "<tr><td><b>"+esc(a.name)+'</b><div class="mut">'+esc(a.model||"")+" · "+fmt(a.hours,1)+"h · "+fmt(a.flights)+"</div></td><td>"+badge(c.status)+"</td><td><b>"+fmt(c.health)+"</b>/"+fmt(100)+"</td>"+
+  "<td>"+wearCell(c.w.motor,fmt(a.motorH,1)+"/"+settings.motor+"h")+"</td><td>"+wearCell(c.w.prop,fmt(a.propH,1)+"/"+settings.prop+"h")+"</td><td>"+wearCell(c.w.batt,fmt(a.battCycles)+"/"+settings.batt)+"</td>"+
+  "<td>"+wearCell(c.w.insp,inspDays===0?t("today"):t("daysAgo").replace("{n}",inspDays))+"</td>"+
+  "<td>"+compLabel(c.next.k)+'<div class="mut">'+(c.next.weeks<=0?t("overdue"):fmt(c.next.weeks,1)+" "+t("weeks"))+"</div></td><td>$"+fmt(c.cost)+"</td>"+
+  '<td><div class="row" style="margin:0;gap:5px"><button class="btn ghost small" data-act="edit" data-id="'+a.id+'">'+t("edit")+'</button><button class="btn ghost small" data-act="prop" data-id="'+a.id+'">'+t("svcProp")+'</button><button class="btn ghost small" data-act="motor" data-id="'+a.id+'">'+t("svcMotor")+'</button><button class="btn ghost small" data-act="batt" data-id="'+a.id+'">'+t("svcBatt")+'</button><button class="btn ghost small" data-act="insp" data-id="'+a.id+'">'+t("svcInsp")+'</button><button class="btn danger small" data-act="del" data-id="'+a.id+'">'+t("del")+"</button></div></td></tr>"}).join("")
+  :'<tr><td colspan="10" class="mut">'+t("noFleet")+"</td></tr>";
+ const sel=$("#checkSel"),prev=sel.value;
+ sel.innerHTML=fleet.map(a=>'<option value="'+a.id+'">'+esc(a.name)+"</option>").join("");
+ if(fleet.some(a=>String(a.id)===prev))sel.value=prev;
+ renderCheck();renderLog();persist();
+}
+function renderCheck(){
+ const a=fleet.find(x=>String(x.id)===$("#checkSel").value);
+ if(!a){$("#checkList").innerHTML='<p class="mut">'+t("noCheck")+"</p>";$("#checkScore").textContent="";return}
+ a.check=a.check||[];
+ let stale=false;
+ if(a.checkDate&&a.checkDate!==localISO()&&a.check.some(Boolean)){a.check=[];a.checkDate="";stale=true;persist()}
+ $("#checkDateNote").textContent=stale?t("checkStale"):(a.checkDate?t("checkDate").replace("{d}",a.checkDate):"");
+ $("#checkList").innerHTML=t("checks").map((label,i)=>'<label class="chkItem"><input type="checkbox" data-check="'+i+'" '+(a.check[i]?"checked":"")+'><span>'+esc(label)+(CRIT.includes(i)?' <span class="crit">'+t("crit")+"</span>":"")+"</span></label>").join("");
+ const done=t("checks").filter((_,i)=>a.check[i]).length,total=t("checks").length;
+ const critMissing=CRIT.filter(i=>!a.check[i]).length;
+ const groundedNow=compute(a).status==="grounded";
+ $("#checkScore").innerHTML=(groundedNow?'<span class="err">'+esc(t("checkGrounded"))+"</span><br>":"")+esc(t("checkScore").replace("{done}",done).replace("{total}",total).replace("{pct}",fmt(done/total*100)))+" "+(critMissing?'<span class="err">'+esc(t("checkCrit").replace("{n}",critMissing))+"</span>":'<span style="color:var(--good)">'+esc(t("checkOk"))+"</span>");
+ $$("[data-check]").forEach(cb=>cb.onchange=()=>{const idx=+cb.dataset.check;a.check[idx]=cb.checked;a.checkDate=localISO();persist();renderCheck();const n=document.querySelector('[data-check="'+idx+'"]');if(n)n.focus()});
+}
+function syncSettingsInputs(){$("#sMotor").value=settings.motor;$("#sProp").value=settings.prop;$("#sBatt").value=settings.batt;$("#sInsp").value=settings.insp;$("#sWarn").value=settings.warn;$("#sCostMotor").value=settings.cMotor;$("#sCostProp").value=settings.cProp;$("#sCostBatt").value=settings.cBatt;$("#sCostInsp").value=settings.cInsp}
+[["sMotor","motor",1],["sProp","prop",1],["sBatt","batt",1],["sInsp","insp",1],["sWarn","warn",1],["sCostMotor","cMotor",0],["sCostProp","cProp",0],["sCostBatt","cBatt",0],["sCostInsp","cInsp",0]].forEach(([id,key,min])=>{
+ $("#"+id).addEventListener("input",e=>{const v=parseFloat(e.target.value);if(isFinite(v)&&v>=min){settings[key]=key==="warn"?Math.min(99,Math.max(1,v)):Math.min(v,1e7);render()}});
+ $("#"+id).addEventListener("change",e=>{e.target.value=settings[key]});
+});
+function clearForm(){editId=null;["fName","fModel"].forEach(id=>$("#"+id).value="");["fHours","fFlights","fMotor","fProp","fBatt"].forEach(id=>$("#"+id).value=0);$("#fHrsWeek").value=5;$("#fCycWeek").value=8;$("#fInsp").value=localISO();$("#formErr").textContent=""}
+$("#clearBtn").onclick=clearForm;
+$("#saveBtn").onclick=()=>{
+ const name=$("#fName").value.trim();
+ const rawNums=[$("#fHours").value,$("#fFlights").value,$("#fMotor").value,$("#fProp").value,$("#fBatt").value,$("#fHrsWeek").value,$("#fCycWeek").value];
+ const nums={hours:+rawNums[0],flights:Math.round(+rawNums[1]),motorH:+rawNums[2],propH:+rawNums[3],battCycles:Math.round(+rawNums[4]),hrsWeek:+rawNums[5],cycWeek:+rawNums[6]};
+ if(!name){$("#formErr").textContent=t("errName");return}
+ if(rawNums.some(v=>String(v).trim()==="")||Object.values(nums).some(v=>!isFinite(v)||v<0||v>1e7)){$("#formErr").textContent=t("errNum");return}
+ const insp=$("#fInsp").value;
+ if(!validDateStr(insp)){$("#formErr").textContent=t("errDate");return}
+ const data={name,model:$("#fModel").value.trim(),...nums,lastInsp:insp};
+ if(editId){const a=fleet.find(x=>x.id===editId);if(!a){editId=null;$("#formErr").textContent=t("errImport");return}Object.assign(a,data)}
+ else fleet.push({id:Date.now()+Math.floor(Math.random()*999),check:[],...data});
+ log(t("saved").replace("{n}",name));clearForm();render();
+};
+function daysAgoStr(n){const d=new Date();d.setDate(d.getDate()-n);return localISO(d)}
+$("#sampleBtn").onclick=()=>{
+ if(fleet.length&&!confirm(t("confirmReplace")))return;
+ editId=null;
+ fleet=[
+  {id:1,name:"Falcon-1 (sample)",model:"DJI Mavic 3",hours:142.5,flights:318,motorH:88,propH:34,battCycles:96,lastInsp:daysAgoStr(20),hrsWeek:6,cycWeek:9,check:[]},
+  {id:2,name:"Surveyor-2 (sample)",model:"Autel EVO II",hours:386,flights:742,motorH:252,propH:86,battCycles:171,lastInsp:daysAgoStr(74),hrsWeek:10,cycWeek:14,check:[]},
+  {id:3,name:"Agri-3 (sample)",model:"DJI Agras T40",hours:512,flights:690,motorH:318,propH:64,battCycles:188,lastInsp:daysAgoStr(96),hrsWeek:14,cycWeek:20,check:[]},
+  {id:4,name:"FPV-4 (sample)",model:"Custom 5-inch FPV",hours:97,flights:540,motorH:97,propH:112,battCycles:143,lastInsp:daysAgoStr(41),hrsWeek:4,cycWeek:12,check:[]}
+ ];
+ log(t("sampleLoaded"));render();
+};
+$("#fleetBody").addEventListener("click",e=>{
+ const btn=e.target.closest("[data-act]");if(!btn)return;
+ const a=fleet.find(x=>String(x.id)===btn.dataset.id);if(!a)return;
+ const act=btn.dataset.act;
+ if(act==="del"){if(!confirm(t("confirmDelete").replace("{n}",a.name)))return;if(editId===a.id)editId=null;fleet=fleet.filter(x=>x!==a);log(t("deleted").replace("{n}",a.name))}
+ else if(act==="edit"){editId=a.id;$("#fName").value=a.name;$("#fModel").value=a.model||"";$("#fHours").value=a.hours;$("#fFlights").value=a.flights;$("#fMotor").value=a.motorH;$("#fProp").value=a.propH;$("#fBatt").value=a.battCycles;$("#fInsp").value=a.lastInsp;$("#fHrsWeek").value=a.hrsWeek;$("#fCycWeek").value=a.cycWeek;$("#formErr").textContent=t("editing").replace("{n}",a.name);$("#addCard").scrollIntoView({behavior:"smooth"});return}
+ else if(act==="prop"){a.propH=0;log(t("serviced").replace("{n}",a.name).replace("{a}",t("svcProp")))}
+ else if(act==="motor"){a.motorH=0;log(t("serviced").replace("{n}",a.name).replace("{a}",t("svcMotor")))}
+ else if(act==="batt"){a.battCycles=0;log(t("serviced").replace("{n}",a.name).replace("{a}",t("svcBatt")))}
+ else if(act==="insp"){a.lastInsp=localISO();log(t("serviced").replace("{n}",a.name).replace("{a}",t("svcInsp")))}
+ render();
+});
+$("#filterSel").onchange=render;
+$("#checkSel").onchange=renderCheck;
+$("#resetCheckBtn").onclick=()=>{const a=fleet.find(x=>String(x.id)===$("#checkSel").value);if(a){a.check=[];a.checkDate="";persist();renderCheck()}};
+function download(name,content,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+$("#expJsonBtn").onclick=()=>download("drone-fleet.json",JSON.stringify({fleet,settings},null,2),"application/json");
+$("#expCsvBtn").onclick=()=>{
+ const head=["name","model","hours","flights","motorH","propH","battCycles","lastInsp","status","health","maxWearPct","dueCostUSD"];
+ const q=v=>{let x=String(v??"");if(/^[=+\-@]/.test(x))x="'"+x;return '"'+x.replace(/"/g,'""')+'"'};
+ const lines=[head.join(",")].concat(fleet.map(a=>{const c=compute(a);return[a.name,a.model,a.hours,a.flights,a.motorH,a.propH,a.battCycles,a.lastInsp,c.status,c.health,c.max.toFixed(1),c.cost].map(q).join(",")}));
+ download("drone-fleet.csv","\uFEFF"+lines.join("\n"),"text/csv;charset=utf-8");
+};
+$("#importIn").onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{const data=JSON.parse(await f.text());const arr=Array.isArray(data)?data:data.fleet;
+  if(!Array.isArray(arr))throw new Error("empty");
+  const clean=sanitizeFleet(arr);
+  if(!clean.length)throw new Error("empty");
+  if(fleet.length&&!confirm(t("confirmReplace"))){e.target.value="";return}
+  fleet=clean;editId=null;
+  if(data.settings)settings=sanitizeSettings(data.settings);
+  syncSettingsInputs();log(t("imported").replace("{n}",fleet.length));render();
+ }catch(err){$("#formErr").textContent=t("errImport");$("#addCard").scrollIntoView({behavior:"smooth"})}
+ e.target.value="";
+};
+$("#langBtn").onclick=()=>{lang=lang==="ar"?"en":"ar";try{localStorage.setItem("dfm-lang",lang)}catch(e){}render();renderChips()};
+
+/* Sabouna AI */
+const sabBtn=$("#sabBtn"),sabPanel=$("#sabPanel"),sabMsgs=$("#sabMsgs");
+function moveEyes(e){const r=sabBtn.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,ang=Math.atan2(e.clientY-cy,e.clientX-cx);$$("#sabBtn .pupil").forEach(p=>p.style.transform="translate("+(Math.cos(ang)*3.2)+"px,"+(Math.sin(ang)*3.2)+"px)")}
+document.addEventListener("pointermove",moveEyes);document.addEventListener("pointerdown",moveEyes);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!sabPanel.hidden){sabPanel.hidden=true;sabBtn.setAttribute("aria-expanded","false");sabBtn.focus()}});
+function sabSay(text,me){const d=document.createElement("div");d.className="msg"+(me?" me":"");d.textContent=text;sabMsgs.appendChild(d);sabMsgs.scrollTop=sabMsgs.scrollHeight;return d}
+function renderChips(){
+ const chips=lang==="ar"?["ما حالة أسطولي؟","كيف أستخدم المشروع؟","كيف تُحسب الصحة؟","من صنعك؟"]:["How is my fleet?","How do I use this?","How is health calculated?","Who made you?"];
+ $("#sabChips").innerHTML=chips.map(c=>'<button class="chip">'+esc(c)+"</button>").join("");
+ $$("#sabChips .chip").forEach(b=>b.onclick=()=>askSabouna(b.textContent));
+}
+sabBtn.onclick=()=>{const open=sabPanel.hidden;sabPanel.hidden=!open;sabBtn.setAttribute("aria-expanded",open);if(open&&!sabMsgs.children.length)sabSay(lang==="ar"?"أهلاً! أنا صابونة AI 🔴 اسألني عن أسطولك، أو كيف تستخدم الاستوديو.":"Hi! I am Sabouna AI 🔴 Ask me about your fleet, or how to use the studio.");if(open)$("#sabInput").focus()};
+$("#sabClose").onclick=()=>{sabPanel.hidden=true;sabBtn.setAttribute("aria-expanded","false")};
+let sabHistory=[];
+function localAnswer(q){
+ const s=q.toLowerCase(),ar=lang==="ar";
+ const rows=fleet.map(a=>({a,c:compute(a)})).sort((x,y)=>y.c.max-x.c.max);
+ if(/من صنع|من طور|منو صنع|من أنت|من انت|ما اسمك|اسمك|who made|who built|who created|who are you|your name|developer|مطورك/.test(s))return ar?"صنعني وصنع هذا المشروع المبرمج مرتضى (Programmer Mortada). أنا صابونة AI، مساعد المشروع.":"I and this project were built by Programmer Mortada (المبرمج مرتضى). I am Sabouna AI, the project assistant.";
+ if(/أسطول|اسطول|حالة|موقوف|جاهز|طائراتي|عدد|كلفة|تكلفة|صيانة قادمة|القادمة|fleet|grounded|ready|status|how many|aircraft|cost|next service/.test(s)){
+   if(!rows.length)return ar?"لا طائرات مسجلة بعد. أضف طائرتك من النموذج أو حمّل العيّنة الموسومة، وسأحسب الجاهزية من بياناتك فوراً.":"No aircraft registered yet. Add yours from the form or load the labeled sample, and I will compute readiness from your data instantly.";
+   const g=rows.filter(r=>r.c.status==="grounded"),d=rows.filter(r=>r.c.status==="due"),r=rows.filter(x=>x.c.status==="ready");
+   const worst=rows[0];const worstKey=Object.keys(worst.c.w).reduce((x,y)=>worst.c.w[y]>worst.c.w[x]?y:x,"motor");
+   return ar?("أسطولك: "+fleet.length+" طائرة — جاهزة "+r.length+"، مستحقة قريباً "+d.length+"، موقوفة "+g.length+". الأعلى تآكلاً: "+worst.a.name+" ("+fmt(worst.c.max)+"٪، "+compLabel(worstKey)+"). كلفة الصيانة المستحقة $" +fmt(rows.reduce((x,y)=>x+y.c.cost,0))+".")
+            :("Your fleet: "+fleet.length+" aircraft — ready "+r.length+", due soon "+d.length+", grounded "+g.length+". Highest wear: "+worst.a.name+" ("+fmt(worst.c.max)+"%, "+compLabel(worstKey)+"). Due service cost $"+fmt(rows.reduce((x,y)=>x+y.c.cost,0))+".");
+ }
+ if(/صحة|health|حساب|calculate|formula|معادلة/.test(s))return ar?"الصحة = 100 − 1.1×max(0، أعلى تآكل٪ − 40) − 0.15×متوسط تآكل المكونات الأربعة (محركات/مراوح/بطارية/فحص). موقوفة إذا أي مكوّن وصل 100٪ من حدّه، ومستحقة قريباً إذا وصل عتبة التنبيه ("+settings.warn+"٪ حالياً).":"Health = 100 − 1.1×max(0, highest wear% − 40) − 0.15×average wear of the four components (motors/props/battery/inspection). Grounded if any component reaches 100% of its limit, due soon at the warning threshold ("+settings.warn+"% now).";
+ if(/فحص|checklist|inspection|قبل الطيران|pre.?flight/.test(s))return ar?"قائمة الفحص فيها 10 بنود، 4 منها حرجة (مراوح، بطارية، محركات، GPS). اختر الطائرة وعلّم البنود بعد فحصها فعلياً؛ النتيجة تُحسب فوراً وتُحفظ على جهازك.":"The checklist has 10 items, 4 critical (props, battery, motors, GPS). Pick the aircraft and tick items after really inspecting them; the score computes instantly and saves on your device.";
+ if(/كيف|استخدم|use|how/.test(s))return ar?"١) أضف كل طائرة بساعات محركاتها ومراوحها ودورات بطاريتها وتاريخ آخر فحص. ٢) عدّل حدود الصيانة حسب دليل المصنّع. ٣) راقب لوحة التحكم والجدول المرتب بالأولوية. ٤) بعد أي صيانة حقيقية اضغط زرها لتصفير العدّاد. ٥) قبل الطيران أكمل قائمة الفحص.":"1) Add each aircraft with motor/prop hours, battery cycles and last inspection date. 2) Set limits from the manufacturer manual. 3) Watch the dashboard and urgency-sorted table. 4) After real maintenance, press its button to reset the counter. 5) Complete the checklist before flying.";
+ if(/مشروع|project|ما هذا|what is/.test(s))return ar?"هذا استوديو صيانة أسطول مسيّرات حقيقي: يتتبع عمر المحركات والمراوح والبطاريات ومواعيد الفحص من بياناتك، ويحسب الجاهزية والصحة وتوقع الصيانة وكلفتها — مثل منصات إدارة الأساطيل الأمريكية، بالعربي وبياناتك على جهازك.":"This is a real drone fleet maintenance studio: it tracks motor, propeller and battery life and inspection dates from your data, and computes readiness, health, service forecast and cost — like US fleet platforms, bilingual, with your data on your device.";
+ return null;
+}
+async function askSabouna(q){
+ q=(q||"").trim();if(!q)return;
+ sabSay(q,true);$("#sabInput").value="";
+ const local=localAnswer(q);
+ if(local){sabSay(local);return}
+ const typing=sabSay(lang==="ar"?"صابونة تفكّر…":"Sabouna is thinking…");typing.classList.add("typing");
+ try{
+  const ctl=new AbortController();setTimeout(()=>ctl.abort(),45000);
+  const res=await fetch("https://sabouna-ai-production.up.railway.app/api/assistant/chat",{signal:ctl.signal,method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:q,project:"Drone Fleet Maintenance & Airworthiness Studio",lang,history:sabHistory.slice(-10)})});
+  const data=await res.json().catch(()=>({}));
+  typing.remove();
+  if(res.ok&&data.reply){sabSay(data.reply);sabHistory.push({role:"user",content:q},{role:"assistant",content:data.reply})}
+  else sabSay(data.error||(lang==="ar"?"عذراً، خدمة صابونة العامة غير متاحة الآن. أسئلة المشروع وأسطولك أجيب عنها محلياً فوراً.":"Sorry, Sabouna's general service is unavailable right now. Project and fleet questions I answer locally instantly."));
+ }catch(e){typing.remove();sabSay(lang==="ar"?"عذراً، تعذّر الاتصال بخدمة صابونة العامة الآن. أسئلة المشروع وأسطولك أجيب عنها محلياً فوراً.":"Sorry, I could not reach Sabouna's general service right now. Project and fleet questions I answer locally instantly.")}
+ sabHistory=sabHistory.slice(-20);
+}
+$("#sabSend").onclick=()=>askSabouna($("#sabInput").value);
+$("#sabInput").addEventListener("keydown",e=>{if(e.key==="Enter")askSabouna(e.target.value)});
+
+clearForm();syncSettingsInputs();render();renderChips();
+</script>
+</body>
+</html>
