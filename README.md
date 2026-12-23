@@ -1,6 +1,6 @@
 # استوديو صيانة أسطول المسيّرات والصلاحية | Drone Fleet Maintenance & Airworthiness Studio
 
-**المبرمج مرتضى / Programmer Mortada**
+**المطور مرتضى / Developer Mortada**
 
 - المعاينة الحية | Live preview: https://murtaza-omr.github.io/drone-fleet-maintenance-studio/
 - المستودع | Repository: https://github.com/Murtaza-omr/drone-fleet-maintenance-studio
@@ -35,4 +35,4 @@ A real drone fleet maintenance and airworthiness studio, like US/European fleet 
 - Instagram: [@hd34](https://instagram.com/hd34)
 - Phone: [+17633422732](tel:+17633422732) · [+447576061496](tel:+447576061496)
 
-**المبرمج مرتضى / Programmer Mortada**
+**المطور مرتضى / Developer Mortada**
